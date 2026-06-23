@@ -1,102 +1,160 @@
+// =============================================================================
+// Liquid Glass theme — colorless (chroma / hue = 0; only white/black/gray alpha)
+// Task 9.1: base surfaces + design tokens + Fallback_Mode.
+// NOTE: per-value cell luminance/frost steps (field-cell--N) are TASK 9.2.
+//       The existing hue-based field-cell--N rules below are intentionally
+//       LEFT IN PLACE for task 9.2 to override.
+// =============================================================================
+
+// --- Surface tokens (design.md "Surface tokens") -----------------------------
+:root {
+  --glass-radius: 16px;
+  --glass-fill: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.42),
+    rgba(255, 255, 255, 0.1)
+  );
+  --glass-blur: blur(18px);
+  --glass-sheen: inset 1px 1px 0 rgba(255, 255, 255, 0.4);
+  --glass-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+  --glass-fallback-fill: rgb(245, 245, 245);
+}
+
+// --- Shared Glass_Surface treatment ------------------------------------------
+// Applied via @include to the real markup selectors (no `.glass-surface` class
+// exists in index.html). The @supports Fallback_Mode swaps live blur for an
+// opaque neutral fill while keeping sheen, shadow, and radius.
+@mixin glass-surface {
+  position: relative;
+  border-radius: var(--glass-radius);
+  background: var(--glass-fill);
+
+  // A single blur pass — light diffusing through frosted glass.
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid rgba(255, 255, 255, 0.45);
+
+  // Layered rim shadows give the pane real thickness: bright top/left edges
+  // catch light, dark bottom/right edges read as the far face of the glass.
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.7),
+    inset 1px 0 0 rgba(255, 255, 255, 0.3),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.22),
+    inset -1px 0 0 rgba(0, 0, 0, 0.1),
+    0 10px 28px rgba(0, 0, 0, 0.24),
+    0 2px 6px rgba(0, 0, 0, 0.16);
+  overflow: hidden;
+
+  // Glossy specular streak plus a soft corner hotspot, painted in one cheap
+  // gradient layer — light skimming across the top-left face of the glass.
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background:
+      radial-gradient(
+        130% 90% at 12% 8%,
+        rgba(255, 255, 255, 0.4),
+        rgba(255, 255, 255, 0) 42%
+      ),
+      linear-gradient(
+        135deg,
+        rgba(255, 255, 255, 0.55) 0%,
+        rgba(255, 255, 255, 0.12) 26%,
+        rgba(255, 255, 255, 0) 52%
+      );
+  }
+
+  @supports not (
+    (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
+  ) {
+    background: var(--glass-fallback-fill); // Fallback_Mode
+  }
+}
+
+// --- Page ---------------------------------------------------------------------
+// A vivid, slowly drifting light field sits BEHIND everything so the frosted
+// glass has rich color to refract, transmit, and reflect. The glass surfaces
+// themselves stay colorless (chroma 0) — every hue here lives behind them and
+// only reaches the eye through the blur, which is exactly how real glass reads.
 body {
+  position: relative;
   margin: 0;
   display: flex;
   align-items: center;
   justify-content: center;
   min-height: 100vh;
-  background: #fbf8ef;
+  overflow-x: hidden;
+  background-color: rgb(16, 18, 27);
   font-family: sans-serif;
   font-size: 24px;
   font-weight: 900;
 }
 
-.field-cell {
-  background: #d6cdc4;
-  width: 75px;
-  height: 75px;
-  border-radius: 5px;
-  color: #776e65;
-  box-sizing: border-box;
-  text-align: center;
-  vertical-align: center;
-  user-select: none;
-
-  &--2 {
-    background: #eee4da;
-  }
-
-  &--4 {
-    background: #ede0c8;
-  }
-
-  &--8 {
-    background: #f2b179;
-    color: #f9f6f2;
-  }
-
-  &--16 {
-    background: #f59563;
-    color: #f9f6f2;
-  }
-
-  &--32 {
-    background: #f67c5f;
-    color: #f9f6f2;
-  }
-
-  &--64 {
-    background: #f65e3b;
-    color: #f9f6f2;
-  }
-
-  &--128 {
-    background: #edcf72;
-    color: #f9f6f2;
-  }
-
-  &--256 {
-    background: #edcc61;
-    color: #f9f6f2;
-  }
-
-  &--512 {
-    background: #edc850;
-    color: #f9f6f2;
-  }
-
-  &--1024 {
-    background: #edc53f;
-    color: #f9f6f2;
-  }
-
-  &--2048 {
-    background: #edc22e;
-    color: #f9f6f2;
-  }
+body::before {
+  content: '';
+  position: fixed;
+  inset: -25%;
+  z-index: -1;
+  background-color: rgb(16, 18, 27);
+  background-image:
+    radial-gradient(
+      38% 38% at 22% 28%,
+      rgba(56, 189, 248, 0.85),
+      rgba(56, 189, 248, 0) 60%
+    ),
+    radial-gradient(
+      34% 34% at 78% 22%,
+      rgba(232, 121, 249, 0.8),
+      rgba(232, 121, 249, 0) 60%
+    ),
+    radial-gradient(
+      42% 42% at 72% 76%,
+      rgba(251, 191, 36, 0.78),
+      rgba(251, 191, 36, 0) 60%
+    ),
+    radial-gradient(
+      36% 36% at 26% 80%,
+      rgba(52, 211, 153, 0.8),
+      rgba(52, 211, 153, 0) 60%
+    ),
+    radial-gradient(
+      55% 55% at 50% 50%,
+      rgba(99, 102, 241, 0.55),
+      rgba(16, 18, 27, 0) 70%
+    );
+  animation: aurora 26s ease-in-out infinite alternate;
 }
 
-.game-field {
-  background: #bbada0;
-  border-spacing: 10px;
-  border-radius: 5px;
+.container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 350px;
 }
 
+// --- Header Glass_Surface (title + score + control button area) --------------
 .game-header {
+  @include glass-surface;
+
   display: flex;
   width: 100%;
   justify-content: space-between;
+  align-items: center;
   margin-bottom: 24px;
   padding: 10px;
   box-sizing: border-box;
 }
 
 h1 {
-  background: #edc22e;
-  color: #f9f6f2;
+  @include glass-surface;
+
+  color: rgba(0, 0, 0, 0.75);
   width: 75px;
   height: 75px;
   font-size: 24px;
-  border-radius: 5px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -105,15 +163,15 @@ h1 {
 }
 
 .info {
+  @include glass-surface;
+
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  background: #d6cdc4;
   width: 75px;
   height: 75px;
-  border-radius: 5px;
-  color: #776e65;
+  color: rgba(0, 0, 0, 0.75);
   box-sizing: border-box;
   font-size: 16px;
   margin: 0 8px 0 0;
@@ -124,64 +182,261 @@ h1 {
 }
 
 .button {
-  border: none;
-  border-radius: 5px;
+  @include glass-surface;
+
   cursor: pointer;
-  color: #f9f6f2;
+  color: rgba(0, 0, 0, 0.75);
   font-family: sans-serif;
   font-weight: 700;
   font-size: 16px;
   width: 75px;
   height: 75px;
+  transition:
+    transform 0.18s ease,
+    box-shadow 0.18s ease,
+    background 0.25s ease;
 
-  transition: 0.25s ease background;
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--glass-sheen), 0 12px 28px rgba(0, 0, 0, 0.26);
+  }
+
+  &:active {
+    transform: translateY(0);
+  }
 }
 
 .start {
-  background: #1dae28;
   font-size: 20px;
-
-  &:hover {
-    background: #179921;
-  }
 }
 
 .restart {
-  background: #f1b2b2;
+  font-size: 16px;
+}
 
-  &:hover {
-    background: #f87474;
+// --- Board Glass_Surface ------------------------------------------------------
+.game-field {
+  @include glass-surface;
+
+  border-spacing: 10px;
+}
+
+// --- Cells (base Glass_Surface; per-value steps come in task 9.2) -------------
+.field-cell {
+  @include glass-surface;
+
+  width: 75px;
+  height: 75px;
+  color: rgba(0, 0, 0, 0.75);
+  box-sizing: border-box;
+  text-align: center;
+  vertical-align: center;
+  user-select: none;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease,
+    box-shadow 0.2s ease;
+
+  // ---------------------------------------------------------------------------
+  // TASK 9.2: colorless luminance / frost steps (chroma = 0). Each modifier
+  // layers a neutral grayscale veil over the inherited --glass-fill so the
+  // shared Glass_Surface treatment (blur, sheen, shadow, border) is preserved.
+  // Per design.md "Reconciling tile differentiation": higher values read as
+  // denser, lower-luminance glass. Low values use a brightening WHITE veil with
+  // near-black text; at value 128 the surface darkens (DARKENING black veil) and
+  // text flips to near-white so contrast stays >= 4.5:1 (accessibility / R7).
+  // Only 255/0 grayscale + alpha are used, so the colorless invariant holds.
+  // ---------------------------------------------------------------------------
+
+  // Brightening white frost — near-black text (luminance ~96% -> ~80%).
+  &--2 {
+    background: linear-gradient(
+        0deg,
+        rgba(255, 255, 255, 0.2),
+        rgba(255, 255, 255, 0.2)
+      ),
+      var(--glass-fill);
+    color: rgba(0, 0, 0, 0.85);
+  }
+
+  &--4 {
+    background: linear-gradient(
+        0deg,
+        rgba(255, 255, 255, 0.28),
+        rgba(255, 255, 255, 0.28)
+      ),
+      var(--glass-fill);
+    color: rgba(0, 0, 0, 0.85);
+  }
+
+  &--8 {
+    background: linear-gradient(
+        0deg,
+        rgba(255, 255, 255, 0.36),
+        rgba(255, 255, 255, 0.36)
+      ),
+      var(--glass-fill);
+    color: rgba(0, 0, 0, 0.85);
+  }
+
+  &--16 {
+    background: linear-gradient(
+        0deg,
+        rgba(255, 255, 255, 0.44),
+        rgba(255, 255, 255, 0.44)
+      ),
+      var(--glass-fill);
+    color: rgba(0, 0, 0, 0.85);
+  }
+
+  &--32 {
+    background: linear-gradient(
+        0deg,
+        rgba(255, 255, 255, 0.52),
+        rgba(255, 255, 255, 0.52)
+      ),
+      var(--glass-fill);
+    color: rgba(0, 0, 0, 0.85);
+  }
+
+  &--64 {
+    background: linear-gradient(
+        0deg,
+        rgba(255, 255, 255, 0.6),
+        rgba(255, 255, 255, 0.6)
+      ),
+      var(--glass-fill);
+    color: rgba(0, 0, 0, 0.85);
+  }
+
+  // Darkening black frost — text flips to near-white (luminance midpoint).
+  &--128 {
+    background: linear-gradient(0deg, rgba(0, 0, 0, 0.62), rgba(0, 0, 0, 0.62)),
+      var(--glass-fill);
+    color: rgba(255, 255, 255, 0.95);
+  }
+
+  &--256 {
+    background: linear-gradient(0deg, rgba(0, 0, 0, 0.68), rgba(0, 0, 0, 0.68)),
+      var(--glass-fill);
+    color: rgba(255, 255, 255, 0.95);
+  }
+
+  &--512 {
+    background: linear-gradient(0deg, rgba(0, 0, 0, 0.74), rgba(0, 0, 0, 0.74)),
+      var(--glass-fill);
+    color: rgba(255, 255, 255, 0.95);
+  }
+
+  &--1024 {
+    background: linear-gradient(0deg, rgba(0, 0, 0, 0.8), rgba(0, 0, 0, 0.8)),
+      var(--glass-fill);
+    color: rgba(255, 255, 255, 0.95);
+  }
+
+  // Max density + a subtle colorless sheen emphasis for the win tile.
+  &--2048 {
+    background: linear-gradient(0deg, rgba(0, 0, 0, 0.86), rgba(0, 0, 0, 0.86)),
+      var(--glass-fill);
+    color: rgba(255, 255, 255, 0.95);
+    box-shadow:
+      inset 1px 1px 0 rgba(255, 255, 255, 0.6),
+      inset -1px -1px 0 rgba(255, 255, 255, 0.15),
+      var(--glass-sheen),
+      var(--glass-shadow);
+    animation: tile-sheen 2.4s ease-in-out infinite;
   }
 }
 
+// --- Message overlays (Glass_Surface) ----------------------------------------
+.message-container {
+  width: 100%;
+  height: 150px;
+}
+
 .message {
+  @include glass-surface;
+
   box-sizing: border-box;
   width: 100%;
-  background: #d6cdc4;
-  color: #776e65;
+  color: rgba(0, 0, 0, 0.75);
   padding: 10px;
   text-align: center;
-  border-radius: 5px;
   font-size: 20px;
+  animation: overlay-in 0.35s ease both;
+}
+
+.message-start,
+.message-win,
+.message-lose {
+  @include glass-surface;
 }
 
 .hidden {
   display: none;
 }
 
-.container {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  width: 350px;
+// =============================================================================
+// Motion — colorless polish (grayscale only), with a reduced-motion guard.
+// =============================================================================
+
+// Slow drifting colour field behind the glass — gives the frosted surfaces
+// living light to refract and reflect. Oversized (inset -25%) so the motion
+// never reveals an edge.
+@keyframes aurora {
+  0% {
+    transform: translate3d(-3%, -2%, 0) scale(1.06) rotate(0deg);
+  }
+
+  50% {
+    transform: translate3d(3%, 2%, 0) scale(1.14) rotate(7deg);
+  }
+
+  100% {
+    transform: translate3d(-2%, 3%, 0) scale(1.06) rotate(-6deg);
+  }
 }
 
-.message-win {
-  background: #edc22e;
-  color: #f9f6f2;
+// Message overlays rise and fade in when un-hidden.
+@keyframes overlay-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
-.message-container {
-  width: 100%;
-  height: 150px;
+// The winning 2048 tile gets a gentle, colorless sheen pulse.
+@keyframes tile-sheen {
+  0%,
+  100% {
+    box-shadow:
+      inset 1px 1px 0 rgba(255, 255, 255, 0.6),
+      inset -1px -1px 0 rgba(255, 255, 255, 0.15),
+      var(--glass-sheen),
+      var(--glass-shadow);
+  }
+
+  50% {
+    box-shadow:
+      inset 1px 1px 0 rgba(255, 255, 255, 0.9),
+      inset -1px -1px 0 rgba(255, 255, 255, 0.3),
+      0 0 18px rgba(255, 255, 255, 0.35),
+      var(--glass-shadow);
+  }
+}
+
+// Accessibility: honor users who prefer reduced motion.
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
